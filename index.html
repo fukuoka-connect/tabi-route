@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>たびルート｜旅行ルートプランナー</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #E8F4F8;
+      --sky-dark: #C5DDE8;
+      --blue: #2E7DA8;
+      --blue-dark: #1A5A7A;
+      --orange: #E07A3A;
+      --cream: #FBF8F4;
+      --gray: #6B7280;
+      --dark: #1A2430;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--dark);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: white;
+      letter-spacing: 2px;
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 3px;
+      margin-left: auto;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* SECTION TITLE */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* ROUTE NAME */
+    .route-name-wrap {
+      margin-bottom: 28px;
+    }
+
+    .route-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--sky-dark);
+      color: var(--dark);
+      font-size: 22px;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 700;
+      padding: 8px 0;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .route-name-input:focus { border-bottom-color: var(--blue); }
+    .route-name-input::placeholder { color: #C0CAD4; font-weight: 300; }
+
+    /* SEARCH BOX */
+    .search-wrap {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--sky);
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      color: var(--dark);
+      outline: none;
+    }
+
+    .search-input::placeholder { color: #9BAAB5; }
+
+    .btn-add {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover { background: var(--blue-dark); }
+
+    .search-hint {
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 8px;
+      line-height: 1.8;
+    }
+
+    /* STOPS LIST */
+    .stops-wrap { margin-bottom: 24px; }
+
+    .stop-item {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stop-number {
+      width: 28px;
+      height: 28px;
+      background: var(--blue);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stop-number.start { background: var(--orange); }
+    .stop-number.end { background: #2A9D5C; }
+
+    .stop-name {
+      flex: 1;
+      font-size: 14px;
+      color: var(--dark);
+      line-height: 1.4;
+    }
+
+    .stop-name small {
+      display: block;
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 2px;
+    }
+
+    .stop-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      color: var(--gray);
+      font-size: 16px;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+
+    .btn-icon:hover { background: var(--sky); color: var(--dark); }
+    .btn-icon.delete:hover { background: #FEE2E2; color: #DC2626; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray);
+    }
+
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-text { font-size: 14px; line-height: 2; }
+
+    /* NAVIGATE BUTTONS */
+    .nav-section { margin-bottom: 28px; }
+
+    .nav-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-google {
+      background: #4285F4;
+      color: white;
+    }
+
+    .btn-google:hover { background: #2563EB; transform: translateY(-2px); }
+
+    .btn-apple {
+      background: var(--dark);
+      color: white;
+    }
+
+    .btn-apple:hover { background: #374151; transform: translateY(-2px); }
+
+    .btn-nav:disabled, .btn-nav.disabled {
+      background: #E5E7EB;
+      color: #9CA3AF;
+      cursor: default;
+      transform: none;
+      pointer-events: none;
+    }
+
+    /* SAVED ROUTES */
+    .saved-section { margin-top: 40px; }
+
+    .saved-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .saved-route-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 3px solid var(--blue);
+    }
+
+    .saved-route-card:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+    .saved-route-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+
+    .saved-route-stops {
+      font-size: 12px;
+      color: var(--gray);
+      line-height: 1.8;
+    }
+
+    .saved-route-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-small {
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-load { background: var(--sky); color: var(--blue-dark); }
+    .btn-load:hover { background: var(--sky-dark); }
+    .btn-delete-saved { background: #FEE2E2; color: #DC2626; }
+    .btn-delete-saved:hover { background: #FECACA; }
+
+    /* SAVE BUTTON */
+    .btn-save {
+      width: 100%;
+      background: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14px;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .btn-save:hover { background: #C4612A; transform: translateY(-2px); }
+    .btn-save:disabled { background: #E5E7EB; color: #9CA3AF; cursor: default; transform: none; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--dark);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-size: 13px;
+      transition: transform 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* COUNT BADGE */
+    .count-badge {
+      background: var(--blue);
+      color: white;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    hr { border: none; border-top: 1px solid #EEE; margin: 32px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">たびルート</div>
+  </div>
+  <div class="logo-sub">ROUTE PLANNER</div>
+</header>
+
+<div class="main">
+
+  <!-- ルート名 -->
+  <div class="route-name-wrap">
+    <p class="section-label">Route Name</p>
+    <input type="text" class="route-name-input" id="routeName" placeholder="例：九州旅行2026春">
+  </div>
+
+  <!-- 場所を追加 -->
+  <div class="search-wrap">
+    <p class="section-label" style="margin-bottom:12px">場所を追加</p>
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="場所名・住所を入力　例：太宰府天満宮" onkeydown="if(event.key==='Enter') addStop()">
+      <button class="btn-add" onclick="addStop()">＋ 追加</button>
+    </div>
+    <p class="search-hint">
+      📍 場所名・住所・スポット名で入力してください<br>
+      ↕ 追加後はドラッグで順番を入れ替えられます
+    </p>
+  </div>
+
+  <!-- 経由地リスト -->
+  <div class="stops-wrap">
+    <p class="section-label">経由地リスト <span class="count-badge" id="stopCount">0</span></p>
+    <div id="stopsList">
+      <div class="empty-state">
+        <div class="empty-icon">🗺️</div>
+        <p class="empty-text">まだ場所が追加されていません。<br>上の入力欄から行きたい場所を追加してください。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ナビ起動 -->
+  <div class="nav-section">
+    <p class="section-label" style="margin-bottom:12px">ナビを起動</p>
+    <div class="nav-buttons">
+      <button class="btn-nav btn-google disabled" id="btnGoogle" onclick="openGoogleMaps()">
+        🗺️ Googleマップ
+      </button>
+      <button class="btn-nav btn-apple disabled" id="btnApple" onclick="openAppleMaps()">
+        🍎 Appleマップ
+      </button>
+    </div>
+  </div>
+
+  <!-- 保存 -->
+  <button class="btn-save" id="btnSave" onclick="saveRoute()" disabled>
+    💾 このルートを保存する
+  </button>
+
+  <hr>
+
+  <!-- 保存済みルート -->
+  <div class="saved-section">
+    <div class="saved-header">
+      <p class="section-label" style="margin:0">保存済みルート</p>
+    </div>
+    <div id="savedRoutesList">
+      <p style="font-size:13px;color:var(--gray);text-align:center;padding:24px 0">保存されたルートはありません</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let stops = [];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function updateUI() {
+    const list = document.getElementById('stopsList');
+    const count = document.getElementById('stopCount');
+    const btnGoogle = document.getElementById('btnGoogle');
+    const btnApple = document.getElementById('btnApple');
+    const btnSave = document.getElementById('btnSave');
+
+    count.textContent = stops.length;
+
+    if (stops.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🗺️</div><p class="empty-text">まだ場所が追加されていません。<br>上の入力欄から行きたい場所を追加してください。</p></div>`;
+      btnGoogle.classList.add('disabled');
+      btnApple.classList.add('disabled');
+      btnSave.disabled = true;
+      return;
+    }
+
+    btnGoogle.classList.remove('disabled');
+    btnApple.classList.remove('disabled');
+    btnSave.disabled = false;
+
+    list.innerHTML = stops.map((stop, i) => {
+      let numClass = '';
+      let label = i + 1;
+      if (i === 0) { numClass = 'start'; label = '出発'; }
+      else if (i === stops.length - 1) { numClass = 'end'; label = '目的'; }
+
+      return `
+        <div class="stop-item" id="stop-${i}">
+          <div class="stop-number ${numClass}">${label}</div>
+          <div class="stop-name">
+            ${stop}
+          </div>
+          <div class="stop-actions">
+            ${i > 0 ? `<button class="btn-icon" onclick="moveStop(${i}, -1)" title="上へ">↑</button>` : ''}
+            ${i < stops.length - 1 ? `<button class="btn-icon" onclick="moveStop(${i}, 1)" title="下へ">↓</button>` : ''}
+            <button class="btn-icon delete" onclick="removeStop(${i})" title="削除">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addStop() {
+    const input = document.getElementById('searchInput');
+    const val = input.value.trim();
+    if (!val) return;
+    stops.push(val);
+    input.value = '';
+    input.focus();
+    updateUI();
+    showToast(`「${val}」を追加しました`);
+  }
+
+  function removeStop(i) {
+    const name = stops[i];
+    stops.splice(i, 1);
+    updateUI();
+    showToast(`「${name}」を削除しました`);
+  }
+
+  function moveStop(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= stops.length) return;
+    [stops[i], stops[j]] = [stops[j], stops[i]];
+    updateUI();
+  }
+
+  function buildGoogleMapsUrl() {
+    if (stops.length === 0) return null;
+    if (stops.length === 1) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stops[0])}`;
+    }
+    const origin = encodeURIComponent(stops[0]);
+    const destination = encodeURIComponent(stops[stops.length - 1]);
+    const waypoints = stops.slice(1, -1).map(s => encodeURIComponent(s)).join('|');
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+    if (waypoints) url += `&waypoints=${waypoints}`;
+    return url;
+  }
+
+  function buildAppleMapsUrl() {
+    if (stops.length === 0) return null;
+    if (stops.length === 1) {
+      return `maps://maps.apple.com/?q=${encodeURIComponent(stops[0])}`;
+    }
+    // Apple MapsはURLスキームで経由地対応が限定的なので、最初と最後をdaddr形式で
+    const origin = encodeURIComponent(stops[0]);
+    const destination = encodeURIComponent(stops[stops.length - 1]);
+    return `maps://maps.apple.com/?saddr=${origin}&daddr=${destination}`;
+  }
+
+  function openGoogleMaps() {
+    const url = buildGoogleMapsUrl();
+    if (url) window.open(url, '_blank');
+  }
+
+  function openAppleMaps() {
+    const url = buildAppleMapsUrl();
+    if (url) window.location.href = url;
+  }
+
+  // 保存機能
+  function getSavedRoutes() {
+    try {
+      return JSON.parse(localStorage.getItem('tabiRoutes') || '[]');
+    } catch { return []; }
+  }
+
+  function saveRoute() {
+    if (stops.length === 0) return;
+    const name = document.getElementById('routeName').value.trim() || `ルート ${new Date().toLocaleDateString('ja-JP')}`;
+    const routes = getSavedRoutes();
+    routes.unshift({ name, stops: [...stops], savedAt: Date.now() });
+    localStorage.setItem('tabiRoutes', JSON.stringify(routes.slice(0, 20)));
+    renderSavedRoutes();
+    showToast(`「${name}」を保存しました`);
+  }
+
+  function loadRoute(index) {
+    const routes = getSavedRoutes();
+    const route = routes[index];
+    if (!route) return;
+    stops = [...route.stops];
+    document.getElementById('routeName').value = route.name;
+    updateUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`「${route.name}」を読み込みました`);
+  }
+
+  function deleteSavedRoute(index) {
+    const routes = getSavedRoutes();
+    const name = routes[index].name;
+    routes.splice(index, 1);
+    localStorage.setItem('tabiRoutes', JSON.stringify(routes));
+    renderSavedRoutes();
+    showToast(`「${name}」を削除しました`);
+  }
+
+  function renderSavedRoutes() {
+    const routes = getSavedRoutes();
+    const el = document.getElementById('savedRoutesList');
+    if (routes.length === 0) {
+      el.innerHTML = `<p style="font-size:13px;color:var(--gray);text-align:center;padding:24px 0">保存されたルートはありません</p>`;
+      return;
+    }
+    el.innerHTML = routes.map((r, i) => `
+      <div class="saved-route-card">
+        <div class="saved-route-name">📍 ${r.name}</div>
+        <div class="saved-route-stops">${r.stops.join(' → ')}</div>
+        <div class="saved-route-actions">
+          <button class="btn-small btn-load" onclick="loadRoute(${i})">このルートを使う</button>
+          <button class="btn-small btn-delete-saved" onclick="deleteSavedRoute(${i})">削除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 初期化
+  renderSavedRoutes();
+  updateUI();
+</script>
+</body>
+</html>
